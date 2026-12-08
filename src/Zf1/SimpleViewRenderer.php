@@ -33,6 +33,12 @@ class SimpleViewRenderer extends Helper implements ValidHtml
         return $this;
     }
 
+    // compat
+    public function setNoRender($disabled = true)
+    {
+        $this->disable($disabled);
+    }
+
     public function replaceZendViewRenderer()
     {
         /** @var \Zend_Controller_Action_Helper_ViewRenderer $viewRenderer */
