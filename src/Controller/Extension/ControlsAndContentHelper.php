@@ -1,11 +1,11 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Controller\Extension;
+namespace nonini\IcingaWeb2\Controller\Extension;
 
-use gipfl\IcingaWeb2\Url;
-use gipfl\IcingaWeb2\Widget\Content;
-use gipfl\IcingaWeb2\Widget\Controls;
-use gipfl\IcingaWeb2\Widget\Tabs;
+use nonini\IcingaWeb2\Url;
+use nonini\IcingaWeb2\Widget\Content;
+use nonini\IcingaWeb2\Widget\Controls;
+use nonini\IcingaWeb2\Widget\Tabs;
 use ipl\Html\HtmlDocument;
 
 trait ControlsAndContentHelper

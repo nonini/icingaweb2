@@ -1,6 +1,6 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Widget;
+namespace nonini\IcingaWeb2\Widget;
 
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\Html;

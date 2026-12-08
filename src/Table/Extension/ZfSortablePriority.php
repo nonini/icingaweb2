@@ -1,11 +1,11 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Table\Extension;
+namespace nonini\IcingaWeb2\Table\Extension;
 
-use gipfl\IcingaWeb2\Table\ZfQueryBasedTable;
-use gipfl\IcingaWeb2\IconHelper;
-use gipfl\ZfDb\Exception\SelectException;
-use gipfl\ZfDb\Select;
+use nonini\IcingaWeb2\Table\ZfQueryBasedTable;
+use nonini\IcingaWeb2\IconHelper;
+use nonini\ZfDb\Exception\SelectException;
+use nonini\ZfDb\Select;
 use Icinga\Web\Request;
 use Icinga\Web\Response;
 use ipl\Html\BaseHtmlElement;

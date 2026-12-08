@@ -1,9 +1,9 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Table;
+namespace nonini\IcingaWeb2\Table;
 
 use Icinga\Data\SimpleQuery;
-use gipfl\IcingaWeb2\Data\SimpleQueryPaginationAdapter;
+use nonini\IcingaWeb2\Data\SimpleQueryPaginationAdapter;
 
 abstract class SimpleQueryBasedTable extends QueryBasedTable
 {

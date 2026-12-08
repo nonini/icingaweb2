@@ -1,10 +1,10 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Zf1\Db;
+namespace nonini\IcingaWeb2\Zf1\Db;
 
-use gipfl\IcingaWeb2\Data\Paginatable;
-use gipfl\ZfDb\Select;
-use gipfl\ZfDb\Exception\SelectException;
+use nonini\IcingaWeb2\Data\Paginatable;
+use nonini\ZfDb\Select;
+use nonini\ZfDb\Exception\SelectException;
 use Icinga\Application\Benchmark;
 use RuntimeException;
 use Zend_Db_Select as ZfSelect;

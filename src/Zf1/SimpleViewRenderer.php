@@ -1,9 +1,9 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Zf1;
+namespace nonini\IcingaWeb2\Zf1;
 
-use gipfl\IcingaWeb2\Widget\Content;
-use gipfl\IcingaWeb2\Widget\Controls;
+use nonini\IcingaWeb2\Widget\Content;
+use nonini\IcingaWeb2\Widget\Controls;
 use ipl\Html\Error;
 use Icinga\Application\Icinga;
 use ipl\Html\ValidHtml;

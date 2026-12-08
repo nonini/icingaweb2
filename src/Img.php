@@ -1,6 +1,6 @@
 <?php
 
-namespace gipfl\IcingaWeb2;
+namespace nonini\IcingaWeb2;
 
 use Icinga\Web\Url as WebUrl;
 use ipl\Html\Attribute;

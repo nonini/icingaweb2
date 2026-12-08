@@ -1,14 +1,14 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Table;
+namespace nonini\IcingaWeb2\Table;
 
-use gipfl\IcingaWeb2\Link;
-use gipfl\IcingaWeb2\Url;
-use gipfl\IcingaWeb2\Widget\ControlsAndContent;
-use gipfl\IcingaWeb2\Zf1\Db\FilterRenderer;
-use gipfl\IcingaWeb2\Zf1\Db\SelectPaginationAdapter;
-use gipfl\ZfDb\Adapter\Adapter as Db;
-use gipfl\ZfDb\Select as DbSelect;
+use nonini\IcingaWeb2\Link;
+use nonini\IcingaWeb2\Url;
+use nonini\IcingaWeb2\Widget\ControlsAndContent;
+use nonini\IcingaWeb2\Zf1\Db\FilterRenderer;
+use nonini\IcingaWeb2\Zf1\Db\SelectPaginationAdapter;
+use nonini\ZfDb\Adapter\Adapter as Db;
+use nonini\ZfDb\Select as DbSelect;
 use Icinga\Data\Db\DbConnection;
 use Icinga\Data\Filter\Filter;
 use ipl\Html\DeferredText;

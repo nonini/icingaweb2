@@ -1,6 +1,6 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Widget;
+namespace nonini\IcingaWeb2\Widget;
 
 use Exception;
 use Icinga\Web\Widget\Tabs as WebTabs;

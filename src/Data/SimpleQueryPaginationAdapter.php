@@ -1,6 +1,6 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Data;
+namespace nonini\IcingaWeb2\Data;
 
 use Icinga\Application\Benchmark;
 use Icinga\Data\SimpleQuery;

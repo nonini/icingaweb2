@@ -1,9 +1,9 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Table\Extension;
+namespace nonini\IcingaWeb2\Table\Extension;
 
-use gipfl\IcingaWeb2\Url;
-use gipfl\IcingaWeb2\Widget\Controls;
+use nonini\IcingaWeb2\Url;
+use nonini\IcingaWeb2\Widget\Controls;
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\Html;
 

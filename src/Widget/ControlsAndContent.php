@@ -1,9 +1,9 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Widget;
+namespace nonini\IcingaWeb2\Widget;
 
 use ipl\Html\HtmlDocument;
-use gipfl\IcingaWeb2\Url;
+use nonini\IcingaWeb2\Url;
 
 interface ControlsAndContent
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Controller\Extension;
+namespace nonini\IcingaWeb2\Controller\Extension;
 
 use Icinga\Application\Config;
 

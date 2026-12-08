@@ -1,14 +1,14 @@
 <?php
 
-namespace gipfl\IcingaWeb2;
+namespace nonini\IcingaWeb2;
 
-use gipfl\IcingaWeb2\Controller\Extension\AutoRefreshHelper;
-use gipfl\IcingaWeb2\Controller\Extension\ConfigHelper;
-use gipfl\Translation\StaticTranslator;
-use gipfl\Translation\TranslationHelper;
-use gipfl\IcingaWeb2\Controller\Extension\ControlsAndContentHelper;
-use gipfl\IcingaWeb2\Widget\ControlsAndContent;
-use gipfl\IcingaWeb2\Zf1\SimpleViewRenderer;
+use nonini\IcingaWeb2\Controller\Extension\AutoRefreshHelper;
+use nonini\IcingaWeb2\Controller\Extension\ConfigHelper;
+use nonini\Translation\StaticTranslator;
+use nonini\Translation\TranslationHelper;
+use nonini\IcingaWeb2\Controller\Extension\ControlsAndContentHelper;
+use nonini\IcingaWeb2\Widget\ControlsAndContent;
+use nonini\IcingaWeb2\Zf1\SimpleViewRenderer;
 use GuzzleHttp\Psr7\ServerRequest;
 use Icinga\Application\Benchmark;
 use Icinga\Application\Icinga;

@@ -1,11 +1,11 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Zf1\Db;
+namespace nonini\IcingaWeb2\Zf1\Db;
 
-use gipfl\ZfDb\Adapter\Adapter as Db;
-use gipfl\ZfDb\Exception\SelectException;
-use gipfl\ZfDb\Expr;
-use gipfl\ZfDb\Select;
+use nonini\ZfDb\Adapter\Adapter as Db;
+use nonini\ZfDb\Exception\SelectException;
+use nonini\ZfDb\Expr;
+use nonini\ZfDb\Select;
 use Icinga\Data\Filter\Filter;
 use Icinga\Data\Filter\FilterAnd;
 use Icinga\Data\Filter\FilterChain;

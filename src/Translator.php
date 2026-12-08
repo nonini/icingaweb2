@@ -1,8 +1,8 @@
 <?php
 
-namespace gipfl\IcingaWeb2;
+namespace nonini\IcingaWeb2;
 
-use gipfl\Translation\TranslatorInterface;
+use nonini\Translation\TranslatorInterface;
 
 class Translator implements TranslatorInterface
 {

@@ -1,13 +1,13 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Widget;
+namespace nonini\IcingaWeb2\Widget;
 
 use Icinga\Exception\ProgrammingError;
-use gipfl\IcingaWeb2\Data\Paginatable;
-use gipfl\IcingaWeb2\Icon;
-use gipfl\IcingaWeb2\Link;
-use gipfl\IcingaWeb2\Url;
-use gipfl\Translation\TranslationHelper;
+use nonini\IcingaWeb2\Data\Paginatable;
+use nonini\IcingaWeb2\Icon;
+use nonini\IcingaWeb2\Link;
+use nonini\IcingaWeb2\Url;
+use nonini\Translation\TranslationHelper;
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\Html;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Table\Extension;
+namespace nonini\IcingaWeb2\Table\Extension;
 
-use gipfl\IcingaWeb2\Url;
+use nonini\IcingaWeb2\Url;
 
 // Could also be a static method, MultiSelect::enable($table)
 trait MultiSelect

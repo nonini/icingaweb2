@@ -1,16 +1,16 @@
 <?php
 
-namespace gipfl\IcingaWeb2\Table;
+namespace nonini\IcingaWeb2\Table;
 
 use Countable;
-use gipfl\Format\LocalDateFormat;
-use gipfl\IcingaWeb2\Data\Paginatable;
-use gipfl\IcingaWeb2\Zf1\Db\FilterRenderer;
-use gipfl\IcingaWeb2\Table\Extension\QuickSearch;
-use gipfl\IcingaWeb2\Url;
-use gipfl\IcingaWeb2\Widget\ControlsAndContent;
-use gipfl\IcingaWeb2\Widget\Paginator;
-use gipfl\Translation\TranslationHelper;
+use nonini\Format\LocalDateFormat;
+use nonini\IcingaWeb2\Data\Paginatable;
+use nonini\IcingaWeb2\Zf1\Db\FilterRenderer;
+use nonini\IcingaWeb2\Table\Extension\QuickSearch;
+use nonini\IcingaWeb2\Url;
+use nonini\IcingaWeb2\Widget\ControlsAndContent;
+use nonini\IcingaWeb2\Widget\Paginator;
+use nonini\Translation\TranslationHelper;
 use Icinga\Application\Benchmark;
 use Icinga\Data\Filter\Filter;
 use ipl\Html\Table;
