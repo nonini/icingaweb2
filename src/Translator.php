@@ -6,15 +6,14 @@ use nonini\Translation\TranslatorInterface;
 
 class Translator implements TranslatorInterface
 {
-    /** @var string */
-    private $domain;
+    private string $domain;
 
-    public function __construct($domain)
+    public function __construct(string $domain)
     {
         $this->domain = $domain;
     }
 
-    public function translate($string)
+    public function translate(string $string): string
     {
         $res = dgettext($this->domain, $string);
         if ($res === $string && $this->domain !== 'icinga') {

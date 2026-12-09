@@ -6,16 +6,13 @@ use Icinga\Application\Config;
 
 trait ConfigHelper
 {
-    private $config;
-
-    private $configs = [];
+    private ?Config $config = null;
+    private array $configs = [];
 
     /**
-     * @param null $file
-     * @return Config
      * @codingStandardsIgnoreStart
      */
-    public function Config($file = null)
+    public function Config(?string $file = null): Config
     {
         // @codingStandardsIgnoreEnd
         if ($this->moduleName === null) {
@@ -29,18 +26,12 @@ trait ConfigHelper
         }
     }
 
-    public function getModuleConfig($file = null)
+    public function getModuleConfig($file = null): Config
     {
         if ($file === null) {
-            if ($this->config === null) {
-                $this->config = Config::module($this->getModuleName());
-            }
-            return $this->config;
-        } else {
-            if (! array_key_exists($file, $this->configs)) {
-                $this->configs[$file] = Config::module($this->getModuleName(), $file);
-            }
-            return $this->configs[$file];
+            return $this->config ??= Config::module($this->getModuleName());
         }
+
+        return $this->configs[$file] ??= Config::module($this->getModuleName(), $file);
     }
 }

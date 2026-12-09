@@ -2,35 +2,26 @@
 
 namespace nonini\IcingaWeb2\Controller\Extension;
 
+use ipl\Html\BaseHtmlElement;
 use nonini\IcingaWeb2\Url;
 use nonini\IcingaWeb2\Widget\Content;
 use nonini\IcingaWeb2\Widget\Controls;
 use nonini\IcingaWeb2\Widget\Tabs;
-use ipl\Html\HtmlDocument;
 
 trait ControlsAndContentHelper
 {
-    /** @var Controls */
-    private $controls;
+    private ?Controls $controls = null;
+    private ?Content $content = null;
+    private ?Url $url = null;
+    private ?Url $originalUrl = null;
 
-    /** @var Content */
-    private $content;
-
-    protected $title;
-
-    /** @var Url */
-    private $url;
-
-    /** @var Url */
-    private $originalUrl;
+    protected ?string $title = null;
 
     /**
      * TODO: Not sure whether we need dedicated Content/Controls classes,
      *       a simple Container with a class name might suffice here
-     *
-     * @return Controls
      */
-    public function controls()
+    public function controls(): Controls
     {
         if ($this->controls === null) {
             $this->view->controls = $this->controls = new Controls();
@@ -39,11 +30,7 @@ trait ControlsAndContentHelper
         return $this->controls;
     }
 
-    /**
-     * @param Tabs|null $tabs
-     * @return Tabs
-     */
-    public function tabs(?Tabs $tabs = null)
+    public function tabs(?Tabs $tabs = null): Tabs
     {
         if ($tabs === null) {
             return $this->controls()->getTabs();
@@ -53,11 +40,7 @@ trait ControlsAndContentHelper
         }
     }
 
-    /**
-     * @param HtmlDocument|null $actionBar
-     * @return HtmlDocument
-     */
-    public function actions(?HtmlDocument $actionBar = null)
+    public function actions(?BaseHtmlElement $actionBar = null): BaseHtmlElement
     {
         if ($actionBar === null) {
             return $this->controls()->getActionBar();
@@ -67,10 +50,7 @@ trait ControlsAndContentHelper
         }
     }
 
-    /**
-     * @return Content
-     */
-    public function content()
+    public function content(): Content
     {
         if ($this->content === null) {
             $this->view->content = $this->content = new Content();
@@ -79,21 +59,13 @@ trait ControlsAndContentHelper
         return $this->content;
     }
 
-    /**
-     * @param $title
-     * @return $this
-     */
-    public function setTitle($title)
+    public function setTitle(string $title): self
     {
         $this->title = $this->makeTitle(func_get_args());
         return $this;
     }
 
-    /**
-     * @param $title
-     * @return $this
-     */
-    public function addTitle($title)
+    public function addTitle(string $title): self
     {
         $title = $this->makeTitle(func_get_args());
         $this->title = $title;
@@ -108,18 +80,12 @@ trait ControlsAndContentHelper
 
         if (empty($args)) {
             return $title;
-        } else {
-            return vsprintf($title, $args);
         }
+
+        return vsprintf($title, $args);
     }
 
-    /**
-     * @param string $title
-     * @param mixed $url
-     * @param string $name
-     * @return $this
-     */
-    public function addSingleTab($title, $url = null, $name = 'main')
+    public function addSingleTab(string $title, $url = null, string $name = 'main'): self
     {
         if ($url === null) {
             $url = $this->url();
@@ -133,10 +99,7 @@ trait ControlsAndContentHelper
         return $this;
     }
 
-    /**
-     * @return Url
-     */
-    public function url()
+    public function url(): Url
     {
         if ($this->url === null) {
             $this->url = $this->getOriginalUrl();
@@ -145,10 +108,7 @@ trait ControlsAndContentHelper
         return $this->url;
     }
 
-    /**
-     * @return Url
-     */
-    public function getOriginalUrl()
+    public function getOriginalUrl(): Url
     {
         if ($this->originalUrl === null) {
             $this->originalUrl = clone($this->getUrlFromRequest());
@@ -157,17 +117,11 @@ trait ControlsAndContentHelper
         return clone($this->originalUrl);
     }
 
-    /**
-     * @return Url
-     */
-    protected function getUrlFromRequest()
+    protected function getUrlFromRequest(): Url
     {
-        /** @var \Icinga\Web\Request $request */
         $request = $this->getRequest();
         $webUrl = $request->getUrl();
 
-        return Url::fromPath(
-            $webUrl->getPath()
-        )->setParams($webUrl->getParams());
+        return Url::fromPath($webUrl->getPath())->setParams($webUrl->getParams());
     }
 }

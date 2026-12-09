@@ -7,8 +7,7 @@ use nonini\IcingaWeb2\Data\SimpleQueryPaginationAdapter;
 
 abstract class SimpleQueryBasedTable extends QueryBasedTable
 {
-    /** @var SimpleQuery */
-    private $query;
+    private ?SimpleQuery $query = null;
 
     protected function getPaginationAdapter()
     {
@@ -25,10 +24,6 @@ abstract class SimpleQueryBasedTable extends QueryBasedTable
      */
     public function getQuery()
     {
-        if ($this->query === null) {
-            $this->query = $this->prepareQuery();
-        }
-
-        return $this->query;
+        return $this->query ??= $this->prepareQuery();
     }
 }

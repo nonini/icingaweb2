@@ -9,24 +9,20 @@ use ipl\Html\Html;
 
 trait QuickSearch
 {
-    /** @var BaseHtmlElement */
-    private $quickSearchForm;
+    private ?BaseHtmlElement $quickSearchForm = null;
 
     public function getQuickSearch(BaseHtmlElement $parent, Url $url)
     {
         $this->requireQuickSearchForm($parent, $url);
-        $search = $url->getParam('q');
-        return $search;
+        return $url->getParam('q');
     }
 
     private function requireQuickSearchForm(BaseHtmlElement $parent, Url $url)
     {
-        if ($this->quickSearchForm === null) {
-            $this->quickSearchForm = $this->buildQuickSearchForm($parent, $url);
-        }
+        $this->quickSearchForm ??= $this->buildQuickSearchForm($parent, $url);
     }
 
-    private function buildQuickSearchForm(BaseHtmlElement $parent, Url $url)
+    private function buildQuickSearchForm(BaseHtmlElement $parent, Url $url): BaseHtmlElement
     {
         $search = $url->getParam('q');
 
@@ -52,7 +48,7 @@ trait QuickSearch
         return $form;
     }
 
-    protected function addQuickSearchToControls(BaseHtmlElement $parent, BaseHtmlElement $form)
+    protected function addQuickSearchToControls(BaseHtmlElement $parent, BaseHtmlElement $form): void
     {
         if ($parent instanceof Controls) {
             $title = $parent->getTitleElement();
@@ -68,7 +64,5 @@ trait QuickSearch
         } else {
             $parent->prepend($form);
         }
-
-        return $this;
     }
 }

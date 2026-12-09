@@ -2,59 +2,26 @@
 
 namespace nonini\IcingaWeb2\Widget;
 
-use ipl\Html\HtmlDocument;
+use ipl\Html\BaseHtmlElement;
 use nonini\IcingaWeb2\Url;
 
 interface ControlsAndContent
 {
-    /**
-     * @return Controls
-     */
-    public function controls();
+    public function controls(): Controls;
 
-    /**
-     * @return Tabs
-     */
-    public function tabs();
+    public function tabs(): Tabs;
 
-    /**
-     * @param HtmlDocument|null $actionBar
-     * @return HtmlDocument
-     */
-    public function actions(?HtmlDocument $actionBar = null);
+    public function actions(?BaseHtmlElement $actionBar = null): BaseHtmlElement;
 
-    /**
-     * @return Content
-     */
-    public function content();
+    public function content(): Content;
 
-    /**
-     * @param $title
-     * @return $this
-     */
-    public function setTitle($title);
+    public function setTitle(string $title): self;
 
-    /**
-     * @param $title
-     * @return $this
-     */
-    public function addTitle($title);
+    public function addTitle(string $title): self;
 
-    /**
-     * @param $title
-     * @param null $url
-     * @param string $name
-     * @return $this
-     */
-    public function addSingleTab($title, $url = null, $name = 'main');
+    public function addSingleTab(string $title, $url = null, string $name = 'main'): self;
 
-    /**
-     * @return Url
-     */
-    public function url();
+    public function url(): Url;
 
-    /**
-     * @return Url
-     */
-    public function getOriginalUrl();
+    public function getOriginalUrl(): Url;
 }

@@ -13,11 +13,9 @@ class ListItem extends BaseHtmlElement
 
     /**
      * @param ValidHtml|array|string $content
-     * @param Attributes|array $attributes
-     *
-     * @return $this
+     * @param Attributes|array|null $attributes
      */
-    public function addItem($content, $attributes = null)
+    public function addItem($content, $attributes = null): self
     {
         return $this->add(
             Html::tag('li', $attributes, $content)

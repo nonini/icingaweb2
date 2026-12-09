@@ -2,6 +2,7 @@
 
 namespace nonini\IcingaWeb2\Zf1;
 
+use nonini\IcingaWeb2\Exception\NiceError;
 use nonini\IcingaWeb2\Widget\Content;
 use nonini\IcingaWeb2\Widget\Controls;
 use ipl\Html\Error;
@@ -12,9 +13,8 @@ use Zend_Controller_Action_HelperBroker as HelperBroker;
 
 class SimpleViewRenderer extends Helper implements ValidHtml
 {
-    private $disabled = false;
-
-    private $rendered = false;
+    private bool $disabled = false;
+    private bool $rendered = false;
 
     /** @var \Zend_View_Interface */
     public $view;
@@ -27,14 +27,16 @@ class SimpleViewRenderer extends Helper implements ValidHtml
         }
     }
 
-    public function disable($disabled = true)
+    public function disable($disabled = true): self
     {
         $this->disabled = $disabled;
         return $this;
     }
 
-    // compat
-    public function setNoRender($disabled = true)
+    /**
+     * @deprecated please use disable()
+     */
+    public function setNoRender($disabled = true): void
     {
         $this->disable($disabled);
     }
@@ -57,7 +59,8 @@ class SimpleViewRenderer extends Helper implements ValidHtml
             $name = null; // $this->getResponseSegment();
         }
         // Compat.
-        if (isset($this->_actionController)
+        if (
+            isset($this->_actionController)
             && get_class($this->_actionController) === 'Icinga\\Controllers\\ErrorController'
         ) {
             $html = $this->simulateErrorController();
@@ -77,21 +80,27 @@ class SimpleViewRenderer extends Helper implements ValidHtml
         $this->rendered = true;
     }
 
-    protected function simulateErrorController()
+    protected function simulateErrorController(): string
     {
         $errorHandler = $this->_actionController->getParam('error_handler');
+        $tabLabel = t('Error');
         if (isset($errorHandler->exception)) {
-            $error = Error::show($errorHandler->exception);
+            if ($errorHandler->exception instanceof NiceError) {
+                $tabLabel = $errorHandler->exception->tabLabel;
+                $error = $errorHandler->exception->html;
+            } else {
+                $error = Error::show($errorHandler->exception);
+            }
         } else {
-            $error = 'An unknown error occured';
+            $error = 'An unknown error occurred';
         }
 
         /** @var \Icinga\Web\Request $request */
         $request = $this->getRequest();
         $controls = new Controls();
         $controls->getTabs()->add('error', [
-            'label' => t('Error'),
-            'url' => $request->getUrl(),
+            'label' => $tabLabel,
+            'url'   => $request->getUrl(),
         ])->activate('error');
         $content = new Content();
         $content->add($error);
@@ -99,7 +108,7 @@ class SimpleViewRenderer extends Helper implements ValidHtml
         return $controls . $content;
     }
 
-    public function shouldRender()
+    public function shouldRender(): bool
     {
         return ! $this->disabled && ! $this->rendered;
     }

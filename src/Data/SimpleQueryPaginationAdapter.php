@@ -7,16 +7,14 @@ use Icinga\Data\SimpleQuery;
 
 class SimpleQueryPaginationAdapter implements Paginatable
 {
-    /** @var SimpleQuery */
-    private $query;
+    private SimpleQuery $query;
 
     public function __construct(SimpleQuery $query)
     {
         $this->query = $query;
     }
 
-    #[\ReturnTypeWillChange]
-    public function count()
+    public function count(): int
     {
         Benchmark::measure('Running count() for pagination');
         $count = $this->query->count();
@@ -25,22 +23,22 @@ class SimpleQueryPaginationAdapter implements Paginatable
         return $count;
     }
 
-    public function limit($count = null, $offset = null)
+    public function limit(?int $count = null, ?int $offset = null): void
     {
         $this->query->limit($count, $offset);
     }
 
-    public function hasLimit()
+    public function hasLimit(): bool
     {
         return $this->getLimit() !== null;
     }
 
-    public function getLimit()
+    public function getLimit(): ?int
     {
         return $this->query->getLimit();
     }
 
-    public function setLimit($limit)
+    public function setLimit(?int $limit): void
     {
         $this->query->limit(
             $limit,
@@ -48,17 +46,17 @@ class SimpleQueryPaginationAdapter implements Paginatable
         );
     }
 
-    public function hasOffset()
+    public function hasOffset(): bool
     {
         return $this->getOffset() !== null;
     }
 
-    public function getOffset()
+    public function getOffset(): ?int
     {
         return $this->query->getOffset();
     }
 
-    public function setOffset($offset)
+    public function setOffset($offset): void
     {
         $this->query->limit(
             $this->getLimit(),

@@ -11,8 +11,7 @@ class Link extends BaseHtmlElement
 {
     protected $tag = 'a';
 
-    /** @var Url */
-    protected $url;
+    protected WebUrl $url;
 
     /**
      * Link constructor.
@@ -31,23 +30,18 @@ class Link extends BaseHtmlElement
 
     /**
      * @param ValidHtml|array|string $content
-     * @param Url|string $url
-     * @param array $urlParams
-     * @param mixed $attributes
-     *
-     * @return static
+     * @param WebUrl|string $url
      */
-    public static function create($content, $url, $urlParams = null, ?array $attributes = null)
+    public static function create($content, $url, ?array $urlParams = null, ?array $attributes = null): Link
     {
-        $link = new static($content, $url, $urlParams, $attributes);
-        return $link;
+        return new static($content, $url, $urlParams, $attributes);
     }
 
     /**
-     * @param $url
-     * @param $urlParams
+     * @param WebUrl|string $url
+     * @param ?array $urlParams
      */
-    public function setUrl($url, $urlParams)
+    public function setUrl($url, ?array $urlParams = null): void
     {
         if ($url instanceof WebUrl) { // Hint: Url is also a WebUrl
             if ($urlParams !== null) {
@@ -62,22 +56,14 @@ class Link extends BaseHtmlElement
                 $this->url = Url::fromPath($url, $urlParams);
             }
         }
-
-        $this->url->getParams();
     }
 
-    /**
-     * @return Attribute
-     */
-    public function getHrefAttribute()
+    public function getHrefAttribute(): Attribute
     {
         return new Attribute('href', $this->getUrl()->getAbsoluteUrl('&'));
     }
 
-    /**
-     * @return Url
-     */
-    public function getUrl()
+    public function getUrl(): WebUrl
     {
         // TODO: What if null? #?
         return $this->url;

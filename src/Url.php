@@ -5,6 +5,7 @@ namespace nonini\IcingaWeb2;
 use Exception;
 use Icinga\Application\Icinga;
 use Icinga\Exception\ProgrammingError;
+use Icinga\Web\Request;
 use Icinga\Web\Url as WebUrl;
 use Icinga\Web\UrlParams;
 use InvalidArgumentException;
@@ -22,26 +23,13 @@ use RuntimeException;
  */
 class Url extends WebUrl
 {
-    /**
-     * @param string $url
-     * @param array $params
-     * @param null $request
-     * @return Url
-     */
-    public static function fromPath($url, array $params = array(), $request = null)
+    public static function fromPath($url, array $params = [], $request = null): Url
     {
         if ($request === null) {
             $request = static::getRequest();
         }
 
-        if (! \is_string($url)) {
-            throw new InvalidArgumentException(sprintf(
-                'url "%s" is not a string',
-                \var_export($url, 1)
-            ));
-        }
-
-        $self = new static;
+        $self = new static();
 
         if ($url === '#') {
             return $self->setPath($url);
@@ -66,7 +54,7 @@ class Url extends WebUrl
         return $self;
     }
 
-    public static function fromUri(UriInterface $uri)
+    public static function fromUri(UriInterface $uri): Url
     {
         $query = $uri->getQuery();
         $path = $uri->getPath();
@@ -77,7 +65,7 @@ class Url extends WebUrl
         return static::fromPath($path);
     }
 
-    public static function fromServerRequest(ServerRequestInterface $request)
+    public static function fromServerRequest(ServerRequestInterface $request): Url
     {
         return static::fromUri($request->getUri());
     }
@@ -93,7 +81,7 @@ class Url extends WebUrl
      *
      * @return  Url
      */
-    public static function fromRequest($params = array(), $request = null)
+    public static function fromRequest($params = array(), $request = null): Url
     {
         if ($request === null) {
             $request = static::getRequest();
@@ -142,7 +130,7 @@ class Url extends WebUrl
         }
     }
 
-    protected static function getRequest()
+    protected static function getRequest(): Request
     {
         try {
             $app = Icinga::app();

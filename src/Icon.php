@@ -14,13 +14,7 @@ class Icon extends BaseHtmlElement
         $this->getAttributes()->add('class', array('icon', 'icon-' . $name));
     }
 
-    /**
-     * @param string $name
-     * @param array $attributes
-     *
-     * @return static
-     */
-    public static function create($name, ?array $attributes = null)
+    public static function create(string $name, ?array $attributes = null): Icon
     {
         return new static($name, $attributes);
     }

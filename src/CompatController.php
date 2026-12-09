@@ -2,8 +2,10 @@
 
 namespace nonini\IcingaWeb2;
 
+use ipl\Html\Html;
 use nonini\IcingaWeb2\Controller\Extension\AutoRefreshHelper;
 use nonini\IcingaWeb2\Controller\Extension\ConfigHelper;
+use nonini\IcingaWeb2\Exception\NiceError;
 use nonini\Translation\StaticTranslator;
 use nonini\Translation\TranslationHelper;
 use nonini\IcingaWeb2\Controller\Extension\ControlsAndContentHelper;
@@ -18,8 +20,6 @@ use Icinga\Authentication\Auth;
 use Icinga\Exception\ProgrammingError;
 use Icinga\File\Pdf;
 use Icinga\Security\SecurityException;
-use Icinga\User;
-use Icinga\Web\Notification;
 use Icinga\Web\Session;
 use Icinga\Web\UrlParams;
 use Icinga\Web\Url as WebUrl;
@@ -31,6 +31,7 @@ use Zend_Controller_Action;
 use Zend_Controller_Action_HelperBroker as ZfHelperBroker;
 use Zend_Controller_Request_Abstract as ZfRequest;
 use Zend_Controller_Response_Abstract as ZfResponse;
+use Zend_Layout;
 
 /**
  * Class CompatController
@@ -51,47 +52,34 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     use ConfigHelper;
     use TranslationHelper;
 
-    /** @var bool  Whether the controller requires the user to be authenticated */
-    protected $requiresAuthentication = true;
-
-    protected $applicationName = 'Icinga Web';
-
-    /** @var string The current module's name */
-    private $moduleName;
-
-    private $module;
-
-    private $window;
-
-    // https://github.com/joshbuchea/HEAD
-
-    /** @var SimpleViewRenderer */
-    protected $viewRenderer;
-
-    /** @var bool */
-    private $reloadCss = false;
-
-    /** @var bool */
-    private $rerenderLayout = false;
-
-    /** @var string */
-    private $xhrLayout = 'inline';
-
-    /** @var \Zend_Layout */
-    private $layout;
-
-    /** @var string The inner layout (inside the body) to use */
-    private $innerLayout = 'body';
+    private const WINDOW_ID_HEADER = 'X-Icinga-WindowId';
 
     /**
-     * Authentication manager
+     * Whether the controller requires the user to be authenticated
      *
-     * @var Auth|null
+     * Not typed, as there are already controllers overriding this
+     *
+     * @var bool
      */
-    private $auth;
+    protected $requiresAuthentication = true;
+    protected string $applicationName = 'Icinga Web';
 
-    /** @var UrlParams */
-    protected $params;
+    private ?Auth $auth = null;
+    private ?Module $module = null;
+    private ?Window $window = null;
+    private ?string $windowId = null;
+    private Zend_Layout $layout;
+
+    protected SimpleViewRenderer $viewRenderer;
+    protected UrlParams $params;
+
+    private ?string $moduleName = null;
+    private string $xhrLayout = 'inline';
+    private string $innerLayout = 'body'; // The inner layout (inside the body) to use
+
+    private bool $reloadCss = false;
+    private bool $rerenderLayout = false;
+    protected bool $compactView = false;
 
     /**
      * The constructor starts benchmarking, loads the configuration and sets
@@ -105,7 +93,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     public function __construct(
         ZfRequest $request,
         ZfResponse $response,
-        array $invokeArgs = array()
+        array $invokeArgs = []
     ) {
         /** @var \Icinga\Web\Request $request */
         /** @var \Icinga\Web\Response $response */
@@ -120,13 +108,16 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         $this->initializeTranslator();
         $this->initializeLayout();
 
-        $this->view->compact = $request->getParam('view') === 'compact';
         $url = $this->url();
         $this->params = $url->getParams();
-
-        if ($url->shift('showCompact')) {
-            $this->view->compact = true;
+        if ($this->params->get('view') === 'compact') {
+            $url->shift('view');
+            $this->compactView = true;
         }
+        if ($url->shift('showCompact')) {
+            $this->compactView = true;
+        }
+        $this->view->compact = $this->compactView;
 
         $this->checkPermissionBasics();
         Benchmark::measure('Ready to initialize the controller');
@@ -141,7 +132,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         $layout->isIframe = $url->shift('isIframe');
         $layout->showFullscreen = $url->shift('showFullscreen');
         $layout->moduleName = $this->getModuleName();
-        if ($this->rerenderLayout = $url->shift('renderLayout')) {
+        if ($this->rerenderLayout = (bool) $url->shift('renderLayout')) {
             $this->xhrLayout = $this->innerLayout;
         }
         if ($url->shift('_disableLayout')) {
@@ -162,12 +153,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     {
     }
 
-    /**
-     * Return the current module's name
-     *
-     * @return  string
-     */
-    public function getModuleName()
+    public function getModuleName(): string
     {
         if ($this->moduleName === null) {
             $this->moduleName = $this->getRequest()->getModuleName();
@@ -176,7 +162,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         return $this->moduleName;
     }
 
-    protected function setModuleName($name)
+    protected function setModuleName(string $name): self
     {
         $this->moduleName = $name;
 
@@ -186,10 +172,9 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     /**
      * Return this controller's module
      *
-     * @return  Module
      * @codingStandardsIgnoreStart
      */
-    public function Module()
+    public function Module(): Module
     {
         // @codingStandardsIgnoreEnd
         if ($this->module === null) {
@@ -204,36 +189,42 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     }
 
     /**
-     * @return Window
      * @codingStandardsIgnoreStart
      */
-    public function Window()
+    public function Window(): Window
     {
         // @codingStandardsIgnoreEnd
         if ($this->window === null) {
+            if (!$this->isXhr()) {
+                if ($this->windowId === null) {
+                    $this->layout->autorefreshInterval = '0.1';
+                    throw new NiceError('Window ID check', Html::tag('h1', 'Redirecting...'));
+                }
+            }
             $this->window = new Window(
-                $this->getRequestHeader('X-Icinga-WindowId', Window::UNDEFINED)
+                $this->getRequestHeader(self::WINDOW_ID_HEADER, Window::UNDEFINED)
             );
         }
         return $this->window;
     }
 
-    protected function handlerBrowserWindows()
+    protected function handlerBrowserWindows(): void
     {
         if ($this->isXhr()) {
-            $id = $this->getRequestHeader('X-Icinga-WindowId', Window::UNDEFINED);
+            $id = $this->getRequestHeader(self::WINDOW_ID_HEADER, Window::UNDEFINED);
 
             if ($id === Window::UNDEFINED) {
+                $id = Window::generateId();
                 $this->window = new Window($id);
-                $this->_response->setHeader('X-Icinga-WindowId', Window::generateId());
+                $this->windowId = $id;
+                $this->getResponse()->setHeader(self::WINDOW_ID_HEADER, $id);
+            } else {
+                $this->windowId = $id;
             }
         }
     }
 
-    /**
-     * @return ServerRequestInterface
-     */
-    protected function getServerRequest()
+    protected function getServerRequest(): ServerRequestInterface
     {
         return ServerRequest::fromGlobals();
     }
@@ -256,23 +247,24 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     /**
      * @throws SecurityException
      */
-    protected function checkPermissionBasics()
+    protected function checkPermissionBasics(): void
     {
         $request = $this->getRequest();
-        // $auth->authenticate($request, $response, $this->requiresLogin());
         if ($this->requiresLogin()) {
             if (! $request->isXmlHttpRequest() && $request->isApiRequest()) {
                 Auth::getInstance()->challengeHttp();
             }
             $this->redirectToLogin(Url::fromRequest());
         }
-        if (($this->Auth()->isAuthenticated() || $this->requiresLogin())
-            && $this->getFrontController()->getDefaultModule() !== $this->getModuleName()) {
+        if (
+            ($this->Auth()->isAuthenticated() || $this->requiresLogin())
+            && $this->getFrontController()->getDefaultModule() !== $this->getModuleName()
+        ) {
             $this->assertPermission(Manager::MODULE_PERMISSION_NS . $this->getModuleName());
         }
     }
 
-    protected function initializeTranslator()
+    protected function initializeTranslator(): void
     {
         $moduleName = $this->getModuleName();
         $domain = $moduleName !== 'default' ? $moduleName : 'icinga';
@@ -288,26 +280,18 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     /**
      * Get the authentication manager
      *
-     * @return Auth
      * @codingStandardsIgnoreStart
      */
-    public function Auth()
+    public function Auth(): Auth
     {
         // @codingStandardsIgnoreEnd
-        if ($this->auth === null) {
-            $this->auth = Auth::getInstance();
-        }
-        return $this->auth;
+        return $this->auth ??= Auth::getInstance();
     }
 
     /**
      * Whether the current user has the given permission
-     *
-     * @param   string  $permission Name of the permission
-     *
-     * @return  bool
      */
-    public function hasPermission($permission)
+    public function hasPermission(string $permission): bool
     {
         return $this->Auth()->hasPermission($permission);
     }
@@ -319,21 +303,22 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
      *
      * @throws  SecurityException       If the current user lacks the given permission
      */
-    public function assertPermission($permission)
+    public function assertPermission(string $permission): void
     {
+        if (! $this->Auth()->isAuthenticated()) {
+            // trigger login for controllers with $requiresAuthentication = false, and assertPermission afterwards
+            // Usually this affects Controllers who want to check Bearer Tokens first
+            $this->redirectToLogin(Url::fromRequest());
+        }
         if (! $this->Auth()->hasPermission($permission)) {
             throw new SecurityException('No permission for %s', $permission);
         }
     }
 
     /**
-     * Return restriction information for an eventually authenticated user
-     *
-     * @param   string  $name   Restriction name
-     *
-     * @return  array
+     * Return restriction information for an (optionally) authenticated user
      */
-    public function getRestrictions($name)
+    public function getRestrictions(string $name): array
     {
         return $this->Auth()->getRestrictions($name);
     }
@@ -341,10 +326,8 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
     /**
      * Check whether the controller requires a login. That is when the controller requires authentication and the
      * user is currently not authenticated
-     *
-     * @return  bool
      */
-    protected function requiresLogin()
+    protected function requiresLogin(): bool
     {
         if (! $this->requiresAuthentication) {
             return false;
@@ -353,34 +336,28 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         return ! $this->Auth()->isAuthenticated();
     }
 
-    public function prepareViewRenderer()
+    public function prepareViewRenderer(): void
     {
         $this->viewRenderer = new SimpleViewRenderer();
         $this->viewRenderer->replaceZendViewRenderer();
         $this->view = $this->viewRenderer->view;
     }
 
-    /**
-     * @return SimpleViewRenderer
-     */
-    public function getViewRenderer()
+    public function getViewRenderer(): SimpleViewRenderer
     {
         return $this->viewRenderer;
     }
 
-    protected function redirectXhr($url)
+    /**
+     * @param WebUrl|string $url
+     * @return never
+     */
+    protected function redirectXhr($url): void
     {
         if (! $url instanceof WebUrl) {
             $url = Url::fromPath($url);
         }
-
-        if ($this->rerenderLayout) {
-            $this->getResponse()->setHeader('X-Icinga-Rerender-Layout', 'yes');
-        }
-        if ($this->reloadCss) {
-            $this->getResponse()->setHeader('X-Icinga-Reload-Css', 'now');
-        }
-
+        $this->prepareXhrResponseHeaders();
         $this->shutdownSession();
 
         $this->getResponse()
@@ -403,20 +380,14 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         $req = $this->getRequest();
         $layout->innerLayout = $this->innerLayout;
 
-        /** @var User $user */
-        if ($user = $req->getUser()) {
-            if ((bool) $user->getPreferences()->getValue('icingaweb', 'show_benchmark', false)) {
-                if ($layout->isEnabled()) {
-                    $layout->benchmark = $this->renderBenchmark();
-                }
-            }
-
-            if (! (bool) $user->getPreferences()->getValue('icingaweb', 'auto_refresh', true)) {
-                $this->disableAutoRefresh();
-            }
+        if ($layout->isEnabled() && $this->benchmarkShouldBeShown()) {
+            $layout->benchmark = $this->renderBenchmark();
+        }
+        if ($this->autorefreshHasBeenDisabled()) {
+            $this->disableAutoRefresh();
         }
 
-        if ($req->getParam('format') === 'pdf') {
+        if ($req->getParam('error_handler') === null && $req->getParam('format') === 'pdf') {
             $this->shutdownSession();
             $this->sendAsPdf();
             return;
@@ -429,51 +400,10 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         $this->shutdownSession();
     }
 
-    public function postDispatchXhr()
+    public function postDispatchXhr(): void
     {
         $this->layout->setLayout($this->xhrLayout);
-        $resp = $this->getResponse();
-
-        $notifications = Notification::getInstance();
-        if ($notifications->hasMessages()) {
-            $notificationList = array();
-            foreach ($notifications->popMessages() as $m) {
-                $notificationList[] = rawurlencode($m->type . ' ' . $m->message);
-            }
-            $resp->setHeader('X-Icinga-Notification', implode('&', $notificationList), true);
-        }
-
-        if ($this->reloadCss) {
-            $resp->setHeader('X-Icinga-CssReload', 'now', true);
-        }
-
-        if ($this->title) {
-            if (preg_match('~[\r\n]~', $this->title)) {
-                // TODO: Innocent exception and error log for hack attempts
-                throw new InvalidArgumentException('No newlines allowed in page title');
-            }
-            $resp->setHeader(
-                'X-Icinga-Title',
-                // TODO: Config
-                rawurlencode($this->title . ' :: ' . $this->applicationName),
-                true
-            );
-        } else {
-            // TODO: config
-            $resp->setHeader('X-Icinga-Title', rawurlencode($this->applicationName), true);
-        }
-
-        if ($this->rerenderLayout) {
-            $this->getResponse()->setHeader('X-Icinga-Container', 'layout', true);
-        }
-
-        if (isset($this->autorefreshInterval)) {
-            $resp->setHeader('X-Icinga-Refresh', $this->autorefreshInterval, true);
-        }
-
-        if ($name = $this->getModuleName()) {
-            $this->getResponse()->setHeader('X-Icinga-Module', $name, true);
-        }
+        $this->prepareXhrResponseHeaders();
     }
 
     /**
@@ -487,7 +417,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
      *
      * @param   Url|string  $redirect   URL to redirect to after successful login
      */
-    protected function redirectToLogin($redirect = null)
+    protected function redirectToLogin($redirect = null): void
     {
         $login = Url::fromPath('authentication/login');
         if ($this->isXhr()) {
@@ -506,10 +436,11 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
             }
         }
 
+        $this->getResponse()->setReloadWindow(true); // IcingaWeb #5126, e5f6fc2
         $this->rerenderLayout()->redirectNow($login);
     }
 
-    protected function sendAsPdf()
+    protected function sendAsPdf(): void
     {
         $pdf = new Pdf();
         $pdf->renderControllerAction($this);
@@ -520,7 +451,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
      *
      * @return string Benchmark HTML
      */
-    protected function renderBenchmark()
+    protected function renderBenchmark(): string
     {
         $this->viewRenderer->postDispatch();
         Benchmark::measure('Response ready');
@@ -530,12 +461,17 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         . '</pre>'*/;
     }
 
-    public function isXhr()
+    public function isXhr(): bool
     {
         return $this->getRequest()->isXmlHttpRequest();
     }
 
-    protected function redirectHttp($url)
+    protected function showCompact(): bool
+    {
+        return $this->compactView;
+    }
+
+    protected function redirectHttp($url): void
     {
         if (! $url instanceof Url) {
             $url = Url::fromPath($url);
@@ -558,7 +494,7 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         }
     }
 
-    protected function shutdownSession()
+    protected function shutdownSession(): void
     {
         $session = Session::getSession();
         if ($session->hasChanged()) {
@@ -566,16 +502,63 @@ class CompatController extends Zend_Controller_Action implements ControlsAndCont
         }
     }
 
-    protected function rerenderLayout()
+    protected function rerenderLayout(): self
     {
         $this->rerenderLayout = true;
         $this->xhrLayout = 'layout';
         return $this;
     }
 
-    protected function reloadCss()
+    protected function reloadCss(): self
     {
         $this->reloadCss = true;
         return $this;
+    }
+
+    protected function benchmarkShouldBeShown(): bool
+    {
+        if ($user = $this->getRequest()->getUser()) {
+            return (bool) $user->getPreferences()->getValue('icingaweb', 'show_benchmark', false) === true;
+        }
+
+        return false;
+    }
+
+    protected function autorefreshHasBeenDisabled(): bool
+    {
+        if ($user = $this->getRequest()->getUser()) {
+            return (bool) $user->getPreferences()->getValue('icingaweb', 'auto_refresh', true) === false;
+        }
+
+        return false;
+    }
+
+    private function prepareXhrResponseHeaders(): void
+    {
+        $response = $this->getResponse();
+        if ($this->reloadCss) {
+            $response->setReloadCss(true);
+        }
+        if ($this->rerenderLayout) {
+            $response->setRerenderLayout();
+        }
+        if (isset($this->autorefreshInterval)) {
+            $response->setAutoRefreshInterval($this->autorefreshInterval);
+        }
+
+        if ($this->title) {
+            if (preg_match('~[\r\n]~', $this->title)) {
+                // TODO: Innocent exception and error log for hack attempts
+                throw new InvalidArgumentException('No newlines allowed in page title');
+            }
+            $title = $this->title . ' :: ' . $this->applicationName;
+        } else {
+            $title = $this->applicationName;
+        }
+        $response->setHeader('X-Icinga-Title', rawurlencode($title), true);
+
+        if ($name = $this->getModuleName()) {
+            $response->setHeader('X-Icinga-Module', $name, true);
+        }
     }
 }

@@ -12,6 +12,7 @@ use ipl\Html\BaseHtmlElement;
 use ipl\Html\Html;
 use ipl\Html\HtmlString;
 use RuntimeException;
+use stdClass;
 use Zend_Db_Select_Exception as ZfDbSelectException;
 
 /**
@@ -21,20 +22,17 @@ use Zend_Db_Select_Exception as ZfDbSelectException;
  */
 trait ZfSortablePriority
 {
-    /** @var Request */
-    protected $request;
+    protected ?Request $request = null;
+    protected ?Response $response = null;
 
-    /** @var Response */
-    protected $response;
-
-    public function handleSortPriorityActions(Request $request, Response $response)
+    public function handleSortPriorityActions(Request $request, Response $response): self
     {
         $this->request = $request;
         $this->response = $response;
         return $this;
     }
 
-    protected function reallyHandleSortPriorityActions()
+    protected function reallyHandleSortPriorityActions(): void
     {
         $request = $this->request;
 
@@ -54,12 +52,12 @@ trait ZfSortablePriority
         }
     }
 
-    protected function hasBeenSent(Request $request)
+    protected function hasBeenSent(Request $request): bool
     {
         return $request->getPost('__FORM_NAME') === $this->getUniqueFormName();
     }
 
-    protected function addSortPriorityButtons(BaseHtmlElement $tr, $row)
+    protected function addSortPriorityButtons(BaseHtmlElement $tr, stdClass $row): BaseHtmlElement
     {
         $tr->add(
             Html::tag(
@@ -94,7 +92,7 @@ trait ZfSortablePriority
         }
     }
 
-    protected function getPriorityColumns()
+    protected function getPriorityColumns(): array
     {
         return [
             'id'   => $this->getKeyColumn(),
@@ -102,7 +100,7 @@ trait ZfSortablePriority
         ];
     }
 
-    protected function moveRow($id, $direction)
+    protected function moveRow(string $id, string $direction): void
     {
         /** @var $this ZfQueryBasedTable */
         $db = $this->db();
@@ -165,7 +163,7 @@ trait ZfSortablePriority
         }
     }
 
-    protected function getSortPriorityTitle()
+    protected function getSortPriorityTitle(): BaseHtmlElement
     {
         /** @var ZfQueryBasedTable $table */
         $table = $this;
@@ -177,7 +175,7 @@ trait ZfSortablePriority
         );
     }
 
-    protected function createUpDownButtons($key)
+    protected function createUpDownButtons(string $key): array
     {
         /** @var ZfQueryBasedTable $table */
         $table = $this;
@@ -203,7 +201,7 @@ trait ZfSortablePriority
         return [$down, $up];
     }
 
-    protected function createIconButton($key, $icon, $title)
+    protected function createIconButton(string $key, string $icon, $title): BaseHtmlElement
     {
         return Html::tag('input', [
             'type'  => 'submit',
@@ -220,7 +218,7 @@ trait ZfSortablePriority
         return end($parts);
     }
 
-    protected function renderWithSortableForm()
+    protected function renderWithSortableForm(): string
     {
         if ($this->request === null) {
             return parent::render();
@@ -244,7 +242,7 @@ trait ZfSortablePriority
         return $form->render();
     }
 
-    protected function getQueryPart($part)
+    protected function getQueryPart(string $part)
     {
         /** @var ZfQueryBasedTable $table */
         $table = $this;

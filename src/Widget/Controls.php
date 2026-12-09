@@ -5,33 +5,23 @@ namespace nonini\IcingaWeb2\Widget;
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\Html;
 use ipl\Html\HtmlDocument;
+use ipl\Html\ValidHtml;
 
 class Controls extends BaseHtmlElement
 {
     protected $tag = 'div';
-
+    protected $defaultAttributes = ['class' => 'controls'];
     protected $contentSeparator = "\n";
 
-    protected $defaultAttributes = ['class' => 'controls'];
-
-    /** @var Tabs */
-    private $tabs;
-
-    /** @var ActionBar */
-    private $actions;
-
-    /** @var string */
-    private $title;
-
-    /** @var string */
-    private $subTitle;
-
-    /** @var BaseHtmlElement */
-    private $titleElement;
+    private ?Tabs $tabs = null;
+    private ?BaseHtmlElement $actions = null;
+    private ?string $title = null;
+    private $subTitle = null;
+    private ?BaseHtmlElement $titleElement = null;
 
     /**
-     * @param $title
-     * @param null $subTitle
+     * @param string|ValidHtml $title
+     * @param string|ValidHtml|null $subTitle
      * @return $this
      */
     public function addTitle($title, $subTitle = null)
@@ -44,11 +34,7 @@ class Controls extends BaseHtmlElement
         return $this->setTitleElement($this->renderTitleElement());
     }
 
-    /**
-     * @param BaseHtmlElement $element
-     * @return $this
-     */
-    public function setTitleElement(BaseHtmlElement $element)
+    public function setTitleElement(BaseHtmlElement $element): self
     {
         if ($this->titleElement !== null) {
             $this->remove($this->titleElement);
@@ -60,38 +46,23 @@ class Controls extends BaseHtmlElement
         return $this;
     }
 
-    public function getTitleElement()
+    public function getTitleElement(): ?BaseHtmlElement
     {
         return $this->titleElement;
     }
 
-    /**
-     * @return Tabs
-     */
-    public function getTabs()
+    public function getTabs(): Tabs
     {
-        if ($this->tabs === null) {
-            $this->tabs = new Tabs();
-        }
-
-        return $this->tabs;
+        return $this->tabs ??= new Tabs();
     }
 
-    /**
-     * @param Tabs $tabs
-     * @return $this
-     */
-    public function setTabs(Tabs $tabs)
+    public function setTabs(Tabs $tabs): self
     {
         $this->tabs = $tabs;
         return $this;
     }
 
-    /**
-     * @param Tabs $tabs
-     * @return $this
-     */
-    public function prependTabs(Tabs $tabs)
+    public function prependTabs(Tabs $tabs): self
     {
         if ($this->tabs === null) {
             $this->tabs = $tabs;
@@ -106,10 +77,7 @@ class Controls extends BaseHtmlElement
         return $this;
     }
 
-    /**
-     * @return ActionBar
-     */
-    public function getActionBar()
+    public function getActionBar(): BaseHtmlElement
     {
         if ($this->actions === null) {
             $this->setActionBar(new ActionBar());
@@ -118,11 +86,7 @@ class Controls extends BaseHtmlElement
         return $this->actions;
     }
 
-    /**
-     * @param HtmlDocument $actionBar
-     * @return $this
-     */
-    public function setActionBar(HtmlDocument $actionBar)
+    public function setActionBar(BaseHtmlElement $actionBar): self
     {
         if ($this->actions !== null) {
             $this->remove($this->actions);
@@ -134,10 +98,7 @@ class Controls extends BaseHtmlElement
         return $this;
     }
 
-    /**
-     * @return BaseHtmlElement
-     */
-    protected function renderTitleElement()
+    protected function renderTitleElement(): BaseHtmlElement
     {
         $h1 = Html::tag('h1', null, $this->title);
         if ($this->subTitle) {
@@ -149,10 +110,7 @@ class Controls extends BaseHtmlElement
         return $h1;
     }
 
-    /**
-     * @return string
-     */
-    public function renderContent()
+    public function renderContent(): string
     {
         if (null !== $this->tabs) {
             $this->prepend($this->tabs);

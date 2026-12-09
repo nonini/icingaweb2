@@ -11,9 +11,8 @@ class Tabs extends WebTabs implements ValidHtml
 {
     /**
      * @param string $name
-     * @return $this
      */
-    public function activate($name)
+    public function activate($name): self
     {
         try {
             parent::activate($name);

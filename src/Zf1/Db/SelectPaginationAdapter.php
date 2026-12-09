@@ -12,14 +12,21 @@ use Zend_Db_Select_Exception as ZfDbSelectException;
 
 class SelectPaginationAdapter implements Paginatable
 {
+    /** @var Select|ZfSelect */
     private $query;
 
+    /** @var Select|ZfSelect|null */
     private $countQuery;
 
-    private $cachedCount;
+    /** @var Select|ZfSelect|null */
+    private $cachedCount = null;
 
-    private $cachedCountQuery;
+    /** @var Select|ZfSelect|null */
+    private $cachedCountQuery = null;
 
+    /**
+     * @param Select|ZfSelect $query
+     */
     public function __construct($query)
     {
         if ($query instanceof Select || $query instanceof ZfSelect) {
@@ -29,17 +36,15 @@ class SelectPaginationAdapter implements Paginatable
         }
     }
 
+    /**
+     * @return Select|ZfSelect
+     */
     public function getCountQuery()
     {
-        if ($this->countQuery === null) {
-            $this->countQuery = (new CountQuery($this->query))->getQuery();
-        }
-
-        return $this->countQuery;
+        return $this->countQuery ??= (new CountQuery($this->query))->getQuery();
     }
 
-    #[\ReturnTypeWillChange]
-    public function count()
+    public function count(): int
     {
         $queryString = (string) $this->getCountQuery();
         if ($this->cachedCountQuery !== $queryString) {
@@ -55,22 +60,22 @@ class SelectPaginationAdapter implements Paginatable
         return $this->cachedCount;
     }
 
-    public function limit($count = null, $offset = null)
+    public function limit(?int $count = null, ?int $offset = null): void
     {
         $this->query->limit($count, $offset);
     }
 
-    public function hasLimit()
+    public function hasLimit(): bool
     {
         return $this->getLimit() !== null;
     }
 
-    public function getLimit()
+    public function getLimit(): ?int
     {
         return $this->getQueryPart(Select::LIMIT_COUNT);
     }
 
-    public function setLimit($limit)
+    public function setLimit(?int $limit): void
     {
         $this->query->limit(
             $limit,
@@ -78,12 +83,12 @@ class SelectPaginationAdapter implements Paginatable
         );
     }
 
-    public function hasOffset()
+    public function hasOffset(): bool
     {
         return $this->getOffset() !== null;
     }
 
-    public function getOffset()
+    public function getOffset(): ?int
     {
         return $this->getQueryPart(Select::LIMIT_OFFSET);
     }
@@ -101,7 +106,7 @@ class SelectPaginationAdapter implements Paginatable
         }
     }
 
-    public function setOffset($offset)
+    public function setOffset(?int $offset): void
     {
         $this->query->limit(
             $this->getLimit(),

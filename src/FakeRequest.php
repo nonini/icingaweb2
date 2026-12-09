@@ -7,21 +7,20 @@ use RuntimeException;
 
 class FakeRequest extends Request
 {
-    /** @var string */
-    private static $baseUrl;
+    private static ?Url $baseUrl = null;
 
-    public static function setConfiguredBaseUrl($url)
+    public static function setConfiguredBaseUrl(Url $url): void
     {
         self::$baseUrl = $url;
     }
 
-    public function setUrl(Url $url)
+    public function setUrl(Url $url): self
     {
         $this->url = $url;
         return $this;
     }
 
-    public function getBaseUrl($raw = false)
+    public function getBaseUrl($raw = false): Url
     {
         if (self::$baseUrl === null) {
             throw new RuntimeException('Cannot determine base URL on CLI if not configured');

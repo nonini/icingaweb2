@@ -4,24 +4,10 @@ namespace nonini\IcingaWeb2;
 
 use InvalidArgumentException;
 
-/**
- * Icon helper class
- *
- * Should help to reduce redundant icon-lookup code. Currently with hardcoded
- * icons only, could easily provide support for all of them as follows:
- *
- * $confFile = Icinga::app()
- *     ->getApplicationDir('fonts/fontello-ifont/config.json');
- *
- * $font = json_decode(file_get_contents($confFile));
- * // 'icon-' is to be found in $font->css_prefix_text
- * foreach ($font->glyphs as $icon) {
- * // $icon->css (= 'help') -> 0x . dechex($icon->code)
- * }
- */
-class IconHelper
+final class IconHelper
 {
-    private $icons = [
+    /** @var array<string, string> */
+    private array $icons = [
         'minus'              => 'e806',
         'trash'              => 'e846',
         'plus'               => 'e805',
@@ -33,27 +19,23 @@ class IconHelper
         'down-open'          => 'e821',
     ];
 
-    private $mappedUtf8Icons;
-
-    private $reversedUtf8Icons;
-
-    private static $instance;
+    private static IconHelper $instance;
+    /** @var array<string, string> */
+    private array $mappedUtf8Icons;
+    /** @var array<string, string> */
+    private array $reversedUtf8Icons;
 
     public function __construct()
     {
         $this->prepareIconMappings();
     }
 
-    public static function instance()
+    public static function instance(): IconHelper
     {
-        if (self::$instance === null) {
-            self::$instance = new static;
-        }
-
-        return self::$instance;
+        return self::$instance ??= new IconHelper();
     }
 
-    public function characterIconName($character)
+    public function characterIconName(string $character): string
     {
         if (array_key_exists($character, $this->reversedUtf8Icons)) {
             return $this->reversedUtf8Icons[$character];
@@ -62,12 +44,15 @@ class IconHelper
         }
     }
 
-    protected function hexToCharacter($hex)
+    protected function hexToCharacter(string $hex): string
     {
-        return json_decode('"\u' . $hex . '"');
+        $result = json_decode('"\u' . $hex . '"');
+        assert(is_string($result));
+
+        return $result;
     }
 
-    public function iconCharacter($name)
+    public function iconCharacter(string $name): string
     {
         if (array_key_exists($name, $this->mappedUtf8Icons)) {
             return $this->mappedUtf8Icons[$name];
@@ -76,7 +61,7 @@ class IconHelper
         }
     }
 
-    protected function prepareIconMappings()
+    protected function prepareIconMappings(): void
     {
         $this->mappedUtf8Icons = [];
         $this->reversedUtf8Icons = [];

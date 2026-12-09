@@ -9,56 +9,42 @@ interface Paginatable extends Countable
     /**
      * Set a limit count and offset
      *
-     * @param   int $count  Number of rows to return
-     * @param   int $offset Skip that many rows
-     *
-     * @return  self
+     * @param ?int $count Number of rows to return
+     * @param ?int $offset Skip that many rows
      */
-    public function limit($count = null, $offset = null);
+    public function limit(?int $count = null, ?int $offset = null): void;
 
     /**
      * Whether a limit is set
-     *
-     * @return bool
      */
-    public function hasLimit();
+    public function hasLimit(): bool;
 
     /**
      * Get the limit if any
-     *
-     * @return int|null
      */
-    public function getLimit();
+    public function getLimit(): ?int;
 
     /**
      * Set limit
      *
-     * @param int $limit Number of rows to return
-     *
-     * @return int|null
+     * @param ?int $limit Number of rows to return
      */
-    public function setLimit($limit);
+    public function setLimit(?int $limit): void;
 
     /**
      * Whether an offset is set
-     *
-     * @return bool
      */
-    public function hasOffset();
+    public function hasOffset(): bool;
 
     /**
      * Get the offset if any
-     *
-     * @return int|null
      */
-    public function getOffset();
+    public function getOffset(): ?int;
 
     /**
      * Set offset
      *
-     * @param   int $offset Skip that many rows
-     *
-     * @return int|null
+     * @param ?int $offset Skip that many rows
      */
-    public function setOffset($offset);
+    public function setOffset(?int $offset): void;
 }

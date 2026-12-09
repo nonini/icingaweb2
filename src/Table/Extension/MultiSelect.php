@@ -7,7 +7,7 @@ use nonini\IcingaWeb2\Url;
 // Could also be a static method, MultiSelect::enable($table)
 trait MultiSelect
 {
-    protected function enableMultiSelect($url, $sourceUrl, array $keys)
+    protected function enableMultiSelect($url, $sourceUrl, array $keys): self
     {
         /** @var $table \ipl\Html\BaseHtmlElement */
         $table = $this;

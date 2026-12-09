@@ -7,8 +7,6 @@ use ipl\Html\BaseHtmlElement;
 class Content extends BaseHtmlElement
 {
     protected $tag = 'div';
-
-    protected $contentSeparator = "\n";
-
     protected $defaultAttributes = ['class' => 'content'];
+    protected $contentSeparator = "\n";
 }

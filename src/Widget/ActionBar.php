@@ -6,18 +6,11 @@ use ipl\Html\BaseHtmlElement;
 
 class ActionBar extends BaseHtmlElement
 {
+    protected $tag = 'div';
+    protected $defaultAttributes = ['class' => 'nonini-action-bar'];
     protected $contentSeparator = ' ';
 
-    /** @var string */
-    protected $tag = 'div';
-
-    protected $defaultAttributes = ['class' => 'gipfl-action-bar'];
-
-    /**
-     * @param  string $target
-     * @return $this
-     */
-    public function setBaseTarget($target)
+    public function setBaseTarget(string $target): ActionBar
     {
         $this->getAttributes()->set('data-base-target', $target);
         return $this;

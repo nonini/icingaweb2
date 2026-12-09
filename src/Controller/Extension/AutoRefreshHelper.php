@@ -6,22 +6,23 @@ use InvalidArgumentException;
 
 trait AutoRefreshHelper
 {
-    /** @var int|null */
-    private $autorefreshInterval;
+    private ?int $autorefreshInterval = null;
 
-    public function setAutorefreshInterval($interval)
+    public function setAutorefreshInterval(?int $interval): self
     {
-        if (! is_int($interval) || $interval < 1) {
-            throw new InvalidArgumentException(
-                'Setting autorefresh interval smaller than 1 second is not allowed'
-            );
+        if ($interval === null) {
+            $this->disableAutoRefresh();
+        } elseif ($interval >= 1) {
+            $this->autorefreshInterval = $interval;
+            $this->layout->autorefreshInterval = $interval;
+        } else {
+            throw new InvalidArgumentException('Setting autorefresh interval smaller than 1 second is not allowed');
         }
-        $this->autorefreshInterval = $interval;
-        $this->layout->autorefreshInterval = $interval;
+
         return $this;
     }
 
-    public function disableAutoRefresh()
+    public function disableAutoRefresh(): self
     {
         $this->autorefreshInterval = null;
         $this->layout->autorefreshInterval = null;
